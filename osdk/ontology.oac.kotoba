@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-aidesk
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.aideskedgebff.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-aidesk")
+  (:iri-base "https://itonami.cloud/ns/aidesk-edge-bff#")
+
+  (class :aidesk-edge-bff/EdgeRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/routePath :aidesk-edge-bff/handlerRef :aidesk-edge-bff/envelopeMode :aidesk-edge-bff/isActive :aidesk-edge-bff/lastModified])
+    (:invariant "Exactly one EdgeRoute with isActive=true must match any given routePath at request time.")
+    (:meaning "governor"))
+
+  (class :aidesk-edge-bff/ViewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/pageName :aidesk-edge-bff/renderFn :aidesk-edge-bff/layoutVariant :aidesk-edge-bff/isTestable])
+    (:invariant "A WorkerBundle is deployable only if all sourceModules exist in the repository tree and the bundlePath matches wrangler.jsonc main.")
+    (:meaning "validator"))
+
+  (class :aidesk-edge-bff/WorkerBundle
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/bundlePath :aidesk-edge-bff/sourceModules :aidesk-edge-bff/buildTarget :aidesk-edge-bff/isDeployable :aidesk-edge-bff/builtAt])
+    (:invariant "Every MigrationRecord must reference a valid ADR document and have isComplete=true before the migration date is considered final.")
+    (:meaning "ledger"))
+
+  (class :aidesk-edge-bff/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/migrationName :aidesk-edge-bff/adrRef :aidesk-edge-bff/migrationDate :aidesk-edge-bff/isComplete :aidesk-edge-bff/affectedModules])
+    (:invariant "No documentation value may be hand-typed; every claim in VerificationClaim must have isVerified=true and a valid verificationScript path.")
+    (:meaning "gatekeeper"))
+
+  (class :aidesk-edge-bff/VerificationClaim
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/claimText :aidesk-edge-bff/verificationScript :aidesk-edge-bff/isVerified :aidesk-edge-bff/lastVerifiedAt :aidesk-edge-bff/claimVersion])
+    (:invariant "A SmokeTestRun is considered healthy only if isPassed=true and responseStatus is in the 2xx range.")
+    (:meaning "watcher"))
+
+  (class :aidesk-edge-bff/SmokeTestRun
+    (:extends [:kotoba/Resource])
+    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/runTimestamp :aidesk-edge-bff/endpointUrl :aidesk-edge-bff/responseStatus :aidesk-edge-bff/isPassed :aidesk-edge-bff/durationMs])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a smoke-worker.kotoba execution against the deployed worker, capturing pass/fail and timing."))
+
+  (relation :aidesk-edge-bff/routeServesPage
+    (:from :aidesk-edge-bff/EdgeRoute)
+    (:to :aidesk-edge-bff/ViewPage)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/bundleContainsRoute
+    (:from :aidesk-edge-bff/WorkerBundle)
+    (:to :aidesk-edge-bff/EdgeRoute)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/migrationAffectsBundle
+    (:from :aidesk-edge-bff/MigrationRecord)
+    (:to :aidesk-edge-bff/WorkerBundle)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/claimVerifiesBundle
+    (:from :aidesk-edge-bff/VerificationClaim)
+    (:to :aidesk-edge-bff/WorkerBundle)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/smokeTestTargetsBundle
+    (:from :aidesk-edge-bff/SmokeTestRun)
+    (:to :aidesk-edge-bff/WorkerBundle)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (action :aidesk-edge-bff/activate-edge-route
+    (:target :aidesk-edge-bff/EdgeRoute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to true on an EdgeRoute, enabling it to respond to incoming requests."))
+
+  (action :aidesk-edge-bff/deprecate-view-page
+    (:target :aidesk-edge-bff/ViewPage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation."))
+
+  (action :aidesk-edge-bff/compile-worker-bundle
+    (:target :aidesk-edge-bff/WorkerBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle."))
+
+  (action :aidesk-edge-bff/verify-migration-claims
+    (:target :aidesk-edge-bff/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt."))
+
+  (action :aidesk-edge-bff/execute-smoke-test
+    (:target :aidesk-edge-bff/SmokeTestRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs."))
+
+)
