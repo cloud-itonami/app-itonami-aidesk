@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-aidesk-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAidesk",
+  "ontologySha256": "01f0f8e2dae9d7d16a76f06093eef5545aa90b301e9a234864d6c796f6615793",
+  "ontologyMetadataSha256": "e3726c6057c0c518168181d89515d747b95c045e4d609191a2cc11cd904bb97c",
+  "sdkTreeSha256": "0e3438b37db58b814befbc31755664df4d905db5c74d16a8127d746093c63e98",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a41bec617c3c827a74745aeadb4835acaaafa031a73665abc69e4030574cfe3e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "1731017ed6dfbbb3f6abe64344b429e20a2197cd703ae4f158e4c7701f2c593c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "90f1378a595d964fcfffb67d0e973d719297071fdd2efd9e182e0c21e0c56ea2"
+    },
+    {
+      "path": "sdk/ontology/actions/activateEdgeRoute.ts",
+      "sha256": "57ca4269f89ad0d3d959c3e493fe065097498ae76c34b7fdd19481fdb3a20631"
+    },
+    {
+      "path": "sdk/ontology/actions/compileWorkerBundle.ts",
+      "sha256": "d3080c087d169b8a54b5325663484f04e2914797579a4f84ba2923fa6bbf71be"
+    },
+    {
+      "path": "sdk/ontology/actions/deprecateViewPage.ts",
+      "sha256": "d71702df34d3ef01d597e320db7286e9991044659aed5fc9f68db6efc067474b"
+    },
+    {
+      "path": "sdk/ontology/actions/executeSmokeTest.ts",
+      "sha256": "dd44c50a7cfe494f8eca5b9a0dee9a91782d28a64f2411fd076546a351a6a303"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyMigrationClaims.ts",
+      "sha256": "76c407fd62f199099a8798c7c1c65c99b9e02b4577a85014e1ff2750fa0faa57"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "90b567240bd898f2d661862caa3b1d7bd5ec7c0ac9a8e829449008828ba0bab7"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "74f3e45812dfb1d54398a2543fcaeeb2b4b373e7cbabfd02a290e276b7d05545"
+    },
+    {
+      "path": "sdk/ontology/objects/EdgeRoute.ts",
+      "sha256": "1b89966292d30c668553359c41cc3f16b4000e061799b20a190d0fbafe903108"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "01b02855c0a42baf0787bcee5066960061175d9a26ad85f6c7a081e268b7dee9"
+    },
+    {
+      "path": "sdk/ontology/objects/SmokeTestRun.ts",
+      "sha256": "bbc7845528908dcc252c796bed8996687ae6f093fa069ee60ff438ac915cd4e5"
+    },
+    {
+      "path": "sdk/ontology/objects/VerificationClaim.ts",
+      "sha256": "5ebae34fcaeddf08a35e6cb1c1be595f10f8fb8c4c866ac4cb0c2a928d9c05d5"
+    },
+    {
+      "path": "sdk/ontology/objects/ViewPage.ts",
+      "sha256": "2d7bb4f6aecbc766f549ff1775bb292e80967f650028842086e0392a2af75936"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerBundle.ts",
+      "sha256": "ad234e8b71c0861f666cc9d392c7c8a3bc88cd4281ef79b5f64cfce320b4d7d7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
