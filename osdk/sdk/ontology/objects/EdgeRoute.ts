@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ViewPage } from './ViewPage.js';
 import type { WorkerBundle } from './WorkerBundle.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,37 @@ import type {
 
 export namespace EdgeRoute {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'envelopeMode'
+    | 'envelopePolicy'
     | 'executionMode'
     | 'governanceStatus'
     | 'handlerRef'
+    | 'httpMethod'
     | 'isActive'
     | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'routePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly containingBundle: $SingleLinkAccessor<WorkerBundle>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly servedPages: ViewPage.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +72,9 @@ export namespace EdgeRoute {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeMode'
+     *   display name: 'EnvelopePolicy'
      */
-    readonly envelopeMode: $PropType['string'] | undefined;
+    readonly envelopePolicy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,6 +96,12 @@ export namespace EdgeRoute {
     /**
      *   property status: active
      *
+     *   display name: 'HttpMethod'
+     */
+    readonly httpMethod: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
@@ -91,6 +111,18 @@ export namespace EdgeRoute {
      *   display name: 'LastModified'
      */
     readonly lastModified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +171,7 @@ export interface EdgeRoute extends $ObjectTypeDefinition {
     strictProps: EdgeRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeRoute';
-    description: 'A routing decision record that determines which handler responds to an incoming request, including envelope and header logic.';
+    description: 'A Cloudflare Worker route entry point that dispatches requests to the appropriate handler based on path and method.';
     displayName: 'Edge Route';
     icon: {
       type: 'blueprint';
@@ -148,19 +180,27 @@ export interface EdgeRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       containingBundle: $ObjectMetadata.Link<WorkerBundle, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       servedPages: $ObjectMetadata.Link<ViewPage, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +222,9 @@ export interface EdgeRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeMode'
+       *   display name: 'EnvelopePolicy'
        */
-      envelopeMode: $PropertyDef<'string', 'nullable', 'single'>;
+      envelopePolicy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,6 +246,12 @@ export interface EdgeRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'HttpMethod'
+       */
+      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -215,6 +261,18 @@ export interface EdgeRoute extends $ObjectTypeDefinition {
        *   display name: 'LastModified'
        */
       lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -6,59 +6,67 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-aidesk")
   (:iri-base "https://itonami.cloud/ns/aidesk-edge-bff#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :aidesk-edge-bff/EdgeRoute
     (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/routePath :aidesk-edge-bff/handlerRef :aidesk-edge-bff/envelopeMode :aidesk-edge-bff/isActive :aidesk-edge-bff/lastModified])
-    (:invariant "Exactly one EdgeRoute with isActive=true must match any given routePath at request time.")
-    (:meaning "governor"))
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/routePath :aidesk-edge-bff/httpMethod :aidesk-edge-bff/handlerRef :aidesk-edge-bff/isActive :aidesk-edge-bff/envelopePolicy :aidesk-edge-bff/lastModified])
+    (:invariant "An EdgeRoute with isActive=true must reference a handlerRef that exists in the currently deployed WorkerBundle.")
+    (:meaning "Governs which routes are active in the deployed worker and enforces envelope policy consistency."))
 
   (class :aidesk-edge-bff/ViewPage
     (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/pageName :aidesk-edge-bff/renderFn :aidesk-edge-bff/layoutVariant :aidesk-edge-bff/isTestable])
-    (:invariant "A WorkerBundle is deployable only if all sourceModules exist in the repository tree and the bundlePath matches wrangler.jsonc main.")
-    (:meaning "validator"))
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/pageSlug :aidesk-edge-bff/title :aidesk-edge-bff/isDeprecated :aidesk-edge-bff/renderedAt :aidesk-edge-bff/designSystemVersion])
+    (:invariant "A WorkerBundle with isDeployed=true must have at least one SmokeTestRun with passed=true referencing it.")
+    (:meaning "Ensures that only bundles passing smoke tests can be promoted to production deployment."))
 
   (class :aidesk-edge-bff/WorkerBundle
     (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/bundlePath :aidesk-edge-bff/sourceModules :aidesk-edge-bff/buildTarget :aidesk-edge-bff/isDeployable :aidesk-edge-bff/builtAt])
-    (:invariant "Every MigrationRecord must reference a valid ADR document and have isComplete=true before the migration date is considered final.")
-    (:meaning "ledger"))
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/bundleHash :aidesk-edge-bff/buildTimestamp :aidesk-edge-bff/targetFormat :aidesk-edge-bff/bundleSizeBytes :aidesk-edge-bff/isDeployed])
+    (:invariant "A VerificationClaim with isVerified=true must have a verificationDigest computed within the last 24 hours.")
+    (:meaning "Guarantees that documentation claims about repository state are machine-verified, not hand-typed."))
 
   (class :aidesk-edge-bff/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/migrationName :aidesk-edge-bff/adrRef :aidesk-edge-bff/migrationDate :aidesk-edge-bff/isComplete :aidesk-edge-bff/affectedModules])
-    (:invariant "No documentation value may be hand-typed; every claim in VerificationClaim must have isVerified=true and a valid verificationScript path.")
-    (:meaning "gatekeeper"))
-
-  (class :aidesk-edge-bff/VerificationClaim
-    (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
-    (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/claimText :aidesk-edge-bff/verificationScript :aidesk-edge-bff/isVerified :aidesk-edge-bff/lastVerifiedAt :aidesk-edge-bff/claimVersion])
-    (:invariant "A SmokeTestRun is considered healthy only if isPassed=true and responseStatus is in the 2xx range.")
-    (:meaning "watcher"))
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/migrationPhase :aidesk-edge-bff/sourceLanguage :aidesk-edge-bff/targetLanguage :aidesk-edge-bff/completedAt :aidesk-edge-bff/adrReference])
+    (:invariant "A ViewPage with isDeprecated=true must have a successor pageSlug defined or a redirect target configured.")
+    (:meaning "Manages the lifecycle of hiccup-rendered pages from active to deprecated with redirect semantics."))
 
   (class :aidesk-edge-bff/SmokeTestRun
     (:extends [:kotoba/Resource])
-    (:implements [:aidesk-edge-bff/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :aidesk-edge-bff/entityId)
-    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/runTimestamp :aidesk-edge-bff/endpointUrl :aidesk-edge-bff/responseStatus :aidesk-edge-bff/isPassed :aidesk-edge-bff/durationMs])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a smoke-worker.kotoba execution against the deployed worker, capturing pass/fail and timing."))
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/runTimestamp :aidesk-edge-bff/passed :aidesk-edge-bff/assertionCount :aidesk-edge-bff/failureCount :aidesk-edge-bff/targetBundleId])
+    (:invariant "A WorkerBundle must have a buildTimestamp strictly after the lastModified timestamp of all contained EdgeRoutes.")
+    (:meaning "Tracks the full provenance of each worker bundle from source compilation through deployment."))
 
-  (relation :aidesk-edge-bff/routeServesPage
+  (class :aidesk-edge-bff/VerificationClaim
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :aidesk-edge-bff/entityId)
+    (:required [:aidesk-edge-bff/entityId :aidesk-edge-bff/claimText :aidesk-edge-bff/isVerified :aidesk-edge-bff/verificationDigest :aidesk-edge-bff/verifiedAt :aidesk-edge-bff/sourceFile])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A machine-verified claim about repository state, computed by verify-docs-claims.kotoba."))
+
+  (relation :aidesk-edge-bff/routeServesViewPage
     (:from :aidesk-edge-bff/EdgeRoute)
     (:to :aidesk-edge-bff/ViewPage)
     (:foreign-key :aidesk-edge-bff/entityId))
@@ -68,49 +76,67 @@
     (:to :aidesk-edge-bff/EdgeRoute)
     (:foreign-key :aidesk-edge-bff/entityId))
 
-  (relation :aidesk-edge-bff/migrationAffectsBundle
-    (:from :aidesk-edge-bff/MigrationRecord)
-    (:to :aidesk-edge-bff/WorkerBundle)
-    (:foreign-key :aidesk-edge-bff/entityId))
-
-  (relation :aidesk-edge-bff/claimVerifiesBundle
-    (:from :aidesk-edge-bff/VerificationClaim)
-    (:to :aidesk-edge-bff/WorkerBundle)
-    (:foreign-key :aidesk-edge-bff/entityId))
-
-  (relation :aidesk-edge-bff/smokeTestTargetsBundle
+  (relation :aidesk-edge-bff/smokeTestValidatesBundle
     (:from :aidesk-edge-bff/SmokeTestRun)
     (:to :aidesk-edge-bff/WorkerBundle)
     (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/claimVerifiesMigration
+    (:from :aidesk-edge-bff/VerificationClaim)
+    (:to :aidesk-edge-bff/MigrationRecord)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (relation :aidesk-edge-bff/pageRendersFromBundle
+    (:from :aidesk-edge-bff/ViewPage)
+    (:to :aidesk-edge-bff/WorkerBundle)
+    (:foreign-key :aidesk-edge-bff/entityId))
+
+  (cross-relation :aidesk-edge-bff/aideskEdgeBffToRepositoryAnchor
+    (:from :aidesk-edge-bff/EdgeRoute)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :aidesk-edge-bff/repositoryAnchorId))
+
+  (cross-relation :aidesk-edge-bff/aideskEdgeBffToCanonicalParent
+    (:from :aidesk-edge-bff/EdgeRoute)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :aidesk-edge-bff/canonicalTargetId))
 
   (action :aidesk-edge-bff/activate-edge-route
     (:target :aidesk-edge-bff/EdgeRoute)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets isActive to true on an EdgeRoute, enabling it to respond to incoming requests."))
-
-  (action :aidesk-edge-bff/deprecate-view-page
-    (:target :aidesk-edge-bff/ViewPage)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation."))
+    (:meaning "Sets isActive to true on an EdgeRoute, enabling it in the deployed worker dispatch table."))
 
   (action :aidesk-edge-bff/compile-worker-bundle
     (:target :aidesk-edge-bff/WorkerBundle)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle."))
+    (:meaning "Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp."))
 
-  (action :aidesk-edge-bff/verify-migration-claims
-    (:target :aidesk-edge-bff/MigrationRecord)
+  (action :aidesk-edge-bff/deprecate-view-page
+    (:target :aidesk-edge-bff/ViewPage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt."))
+    (:meaning "Marks a ViewPage as deprecated and configures redirect behavior to its successor page."))
 
   (action :aidesk-edge-bff/execute-smoke-test
     (:target :aidesk-edge-bff/SmokeTestRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs."))
+    (:meaning "Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results."))
+
+  (action :aidesk-edge-bff/verify-migration-claims
+    (:target :aidesk-edge-bff/VerificationClaim)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree."))
+
+  (action :aidesk-edge-bff/promote-worker-bundle
+    (:target :aidesk-edge-bff/WorkerBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a WorkerBundle as deployed to production and records the promotion timestamp."))
 
 )

@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deprecateViewPage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    designSystemVersion: {
+      displayName: 'DesignSystemVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,26 +53,38 @@ export namespace deprecateViewPage {
       nullable: false;
       type: 'string';
     };
-    isTestable: {
-      displayName: 'IsTestable';
+    isDeprecated: {
+      displayName: 'IsDeprecated';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    layoutVariant: {
-      displayName: 'LayoutVariant';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageSlug: {
+      displayName: 'PageSlug';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    pageName: {
-      displayName: 'PageName';
+    renderedAt: {
+      displayName: 'RenderedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    renderFn: {
-      displayName: 'RenderFn';
+    title: {
+      displayName: 'Title';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,10 +104,14 @@ export namespace deprecateViewPage {
   };
 
   /**
-   * Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation.
+   * Marks a ViewPage as deprecated and configures redirect behavior to its successor page.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly designSystemVersion?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +121,17 @@ export namespace deprecateViewPage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isTestable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeprecated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly layoutVariant: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pageName: ActionParam.PrimitiveType<'string'>;
+    readonly pageSlug: ActionParam.PrimitiveType<'string'>;
 
-    readonly renderFn: ActionParam.PrimitiveType<'string'>;
+    readonly renderedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace deprecateViewPage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation.
+     * Marks a ViewPage as deprecated and configures redirect behavior to its successor page.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deprecateViewPage.Params,
@@ -124,28 +156,32 @@ export namespace deprecateViewPage {
 }
 
 /**
- * Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation.
+ * Marks a ViewPage as deprecated and configures redirect behavior to its successor page.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [designSystemVersion]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isTestable]
- * @param {ActionParam.PrimitiveType<"string">} layoutVariant
- * @param {ActionParam.PrimitiveType<"string">} pageName
- * @param {ActionParam.PrimitiveType<"string">} renderFn
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeprecated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pageSlug
+ * @param {ActionParam.PrimitiveType<"timestamp">} [renderedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deprecateViewPage extends ActionDefinition<deprecateViewPage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deprecateViewPage';
-    description: 'Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation.';
+    description: 'Marks a ViewPage as deprecated and configures redirect behavior to its successor page.';
     displayName: 'Deprecate View Page';
     modifiedEntities: {
       ViewPage: {

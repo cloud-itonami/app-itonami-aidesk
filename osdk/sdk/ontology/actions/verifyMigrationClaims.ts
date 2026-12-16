@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyMigrationClaims {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrRef: {
-      displayName: 'AdrRef';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    claimText: {
+      displayName: 'ClaimText';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    affectedModules: {
-      displayName: 'AffectedModules';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,22 +53,28 @@ export namespace verifyMigrationClaims {
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    migrationDate: {
-      displayName: 'MigrationDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    migrationName: {
-      displayName: 'MigrationName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceFile: {
+      displayName: 'SourceFile';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,15 +89,27 @@ export namespace verifyMigrationClaims {
       nullable: false;
       type: 'string';
     };
+    verificationDigest: {
+      displayName: 'VerificationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    verifiedAt: {
+      displayName: 'VerifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt.
+   * Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree.
    */
   export interface Params {
-    readonly adrRef: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly affectedModules?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly claimText: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +121,27 @@ export namespace verifyMigrationClaims {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly migrationDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly migrationName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceFile?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt.
+     * Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyMigrationClaims.Params,
@@ -132,32 +156,35 @@ export namespace verifyMigrationClaims {
 }
 
 /**
- * Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt.
+ * Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adrRef
- * @param {ActionParam.PrimitiveType<"integer">} [affectedModules]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} claimText
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"timestamp">} migrationDate
- * @param {ActionParam.PrimitiveType<"string">} migrationName
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceFile]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} verificationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifyMigrationClaims extends ActionDefinition<verifyMigrationClaims.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyMigrationClaims';
-    description: 'Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt.';
+    description: 'Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree.';
     displayName: 'Verify Migration Claims';
     modifiedEntities: {
-      MigrationRecord: {
+      VerificationClaim: {
         created: true;
         modified: false;
       };

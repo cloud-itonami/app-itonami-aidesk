@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerBundle } from './WorkerBundle.js';
+import type { VerificationClaim } from './VerificationClaim.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,45 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'adrRef'
-    | 'affectedModules'
+    | 'adrReference'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'migrationDate'
-    | 'migrationName'
+    | 'migrationPhase'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceLanguage'
+    | 'targetLanguage'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedBundles: WorkerBundle.ObjectSet;
+    readonly verifyingClaim: $SingleLinkAccessor<VerificationClaim>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdrRef'
+     *   display name: 'AdrReference'
      */
-    readonly adrRef: $PropType['string'] | undefined;
+    readonly adrReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AffectedModules'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly affectedModules: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'MigrationPhase'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly migrationPhase: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly migrationName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceLanguage'
+     */
+    readonly sourceLanguage: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetLanguage'
+     */
+    readonly targetLanguage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of a migration event, such as the TypeScript/Svelte to ClojureScript transition documented in ADR-0001.';
+    description: 'A tracked record of the TypeScript/Svelte to ClojureScript migration per ADR-0001.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedBundles: $ObjectMetadata.Link<WorkerBundle, true>;
+      verifyingClaim: $ObjectMetadata.Link<VerificationClaim, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AdrRef'
+       *   display name: 'AdrReference'
        */
-      adrRef: $PropertyDef<'string', 'nullable', 'single'>;
+      adrReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AffectedModules'
+       *   display name: 'CanonicalTargetId'
        */
-      affectedModules: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'MigrationPhase'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      migrationPhase: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationDate'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationName'
+       *   display name: 'RepositoryAnchorId'
        */
-      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceLanguage'
+       */
+      sourceLanguage: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetLanguage'
+       */
+      targetLanguage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
