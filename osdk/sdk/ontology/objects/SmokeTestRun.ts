@@ -17,24 +17,39 @@ import type {
 
 export namespace SmokeTestRun {
   export type PropertyKeys =
+    | 'assertionCount'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'durationMs'
     | 'egressPermitted'
-    | 'endpointUrl'
     | 'entityId'
     | 'executionMode'
+    | 'failureCount'
     | 'governanceStatus'
-    | 'isPassed'
-    | 'responseStatus'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'repositoryAnchorId'
     | 'runTimestamp'
+    | 'targetBundleId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetBundles: WorkerBundle.ObjectSet;
+    readonly validatedBundles: WorkerBundle.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssertionCount'
+     */
+    readonly assertionCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +59,9 @@ export namespace SmokeTestRun {
     /**
      *   property status: active
      *
-     *   display name: 'DurationMs'
-     */
-    readonly durationMs: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndpointUrl'
-     */
-    readonly endpointUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +77,45 @@ export namespace SmokeTestRun {
     /**
      *   property status: active
      *
+     *   display name: 'FailureCount'
+     */
+    readonly failureCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPassed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPassed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseStatus'
+     *   display name: 'Passed'
      */
-    readonly responseStatus: $PropType['integer'] | undefined;
+    readonly passed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RunTimestamp'
      */
     readonly runTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetBundleId'
+     */
+    readonly targetBundleId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SmokeTestRun extends $ObjectTypeDefinition {
     strictProps: SmokeTestRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SmokeTestRun';
-    description: 'A record of a smoke-worker.kotoba execution against the deployed worker, capturing pass/fail and timing.';
+    description: 'An execution of the smoke-worker.kotoba script validating worker bundle integrity.';
     displayName: 'Smoke Test Run';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface SmokeTestRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetBundles: $ObjectMetadata.Link<WorkerBundle, true>;
+      validatedBundles: $ObjectMetadata.Link<WorkerBundle, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssertionCount'
+       */
+      assertionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +200,9 @@ export interface SmokeTestRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DurationMs'
-       */
-      durationMs: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndpointUrl'
-       */
-      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +218,45 @@ export interface SmokeTestRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FailureCount'
+       */
+      failureCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPassed'
+       *   display name: 'OntologyVerificationState'
        */
-      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseStatus'
+       *   display name: 'Passed'
        */
-      responseStatus: $PropertyDef<'integer', 'nullable', 'single'>;
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RunTimestamp'
        */
       runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetBundleId'
+       */
+      targetBundleId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

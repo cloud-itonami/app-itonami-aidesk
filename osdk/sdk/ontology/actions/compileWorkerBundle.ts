@@ -11,22 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileWorkerBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTarget: {
-      displayName: 'BuildTarget';
+    buildTimestamp: {
+      displayName: 'BuildTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    bundleHash: {
+      displayName: 'BundleHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    builtAt: {
-      displayName: 'BuiltAt';
+    bundleSizeBytes: {
+      displayName: 'BundleSizeBytes';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'integer';
     };
-    bundlePath: {
-      displayName: 'BundlePath';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,14 +65,26 @@ export namespace compileWorkerBundle {
       nullable: false;
       type: 'string';
     };
-    isDeployable: {
-      displayName: 'IsDeployable';
+    isDeployed: {
+      displayName: 'IsDeployed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    sourceModules: {
-      displayName: 'SourceModules';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetFormat: {
+      displayName: 'TargetFormat';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +104,16 @@ export namespace compileWorkerBundle {
   };
 
   /**
-   * Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle.
+   * Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp.
    */
   export interface Params {
-    readonly buildTarget: ActionParam.PrimitiveType<'string'>;
+    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly builtAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly bundleHash: ActionParam.PrimitiveType<'string'>;
 
-    readonly bundlePath: ActionParam.PrimitiveType<'string'>;
+    readonly bundleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +125,13 @@ export namespace compileWorkerBundle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceModules: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetFormat: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace compileWorkerBundle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle.
+     * Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileWorkerBundle.Params,
@@ -132,29 +156,32 @@ export namespace compileWorkerBundle {
 }
 
 /**
- * Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle.
+ * Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} buildTarget
- * @param {ActionParam.PrimitiveType<"timestamp">} [builtAt]
- * @param {ActionParam.PrimitiveType<"string">} bundlePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} bundleHash
+ * @param {ActionParam.PrimitiveType<"integer">} [bundleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployable]
- * @param {ActionParam.PrimitiveType<"string">} sourceModules
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetFormat
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileWorkerBundle extends ActionDefinition<compileWorkerBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileWorkerBundle';
-    description: 'Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle.';
+    description: 'Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp.';
     displayName: 'Compile Worker Bundle';
     modifiedEntities: {
       WorkerBundle: {

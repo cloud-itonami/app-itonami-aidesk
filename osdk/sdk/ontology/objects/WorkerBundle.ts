@@ -2,9 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeRoute } from './EdgeRoute.js';
-import type { MigrationRecord } from './MigrationRecord.js';
-import type { VerificationClaim } from './VerificationClaim.js';
 import type { SmokeTestRun } from './SmokeTestRun.js';
+import type { ViewPage } from './ViewPage.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,45 +19,53 @@ import type {
 
 export namespace WorkerBundle {
   export type PropertyKeys =
-    | 'buildTarget'
-    | 'builtAt'
-    | 'bundlePath'
+    | 'buildTimestamp'
+    | 'bundleHash'
+    | 'bundleSizeBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployable'
-    | 'sourceModules'
+    | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetFormat'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly containedRoutes: EdgeRoute.ObjectSet;
-    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
-    readonly targetingRun: $SingleLinkAccessor<SmokeTestRun>;
-    readonly verifyingClaim: $SingleLinkAccessor<VerificationClaim>;
+    readonly renderedByPage: $SingleLinkAccessor<ViewPage>;
+    readonly validatingTestRun: $SingleLinkAccessor<SmokeTestRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTarget'
+     *   display name: 'BuildTimestamp'
      */
-    readonly buildTarget: $PropType['string'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuiltAt'
+     *   display name: 'BundleHash'
      */
-    readonly builtAt: $PropType['timestamp'] | undefined;
+    readonly bundleHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BundlePath'
+     *   display name: 'BundleSizeBytes'
      */
-    readonly bundlePath: $PropType['string'] | undefined;
+    readonly bundleSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +99,27 @@ export namespace WorkerBundle {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployable'
+     *   display name: 'IsDeployed'
      */
-    readonly isDeployable: $PropType['boolean'] | undefined;
+    readonly isDeployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceModules'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceModules: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetFormat'
+     */
+    readonly targetFormat: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +162,7 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
     strictProps: WorkerBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerBundle';
-    description: 'The compiled ClojureScript bundle deployed as the Cloudflare Worker entry point, referenced by wrangler.jsonc main.';
+    description: 'A compiled ClojureScript ESM bundle deployed to Cloudflare Workers via wrangler.';
     displayName: 'Worker Bundle';
     icon: {
       type: 'blueprint';
@@ -152,16 +171,15 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       containedRoutes: $ObjectMetadata.Link<EdgeRoute, true>;
-      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
-      targetingRun: $ObjectMetadata.Link<SmokeTestRun, false>;
-      verifyingClaim: $ObjectMetadata.Link<VerificationClaim, false>;
+      renderedByPage: $ObjectMetadata.Link<ViewPage, false>;
+      validatingTestRun: $ObjectMetadata.Link<SmokeTestRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,21 +188,27 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTarget'
+       *   display name: 'BuildTimestamp'
        */
-      buildTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuiltAt'
+       *   display name: 'BundleHash'
        */
-      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      bundleHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BundlePath'
+       *   display name: 'BundleSizeBytes'
        */
-      bundlePath: $PropertyDef<'string', 'nullable', 'single'>;
+      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +242,27 @@ export interface WorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployable'
+       *   display name: 'IsDeployed'
        */
-      isDeployable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceModules'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceModules: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetFormat'
+       */
+      targetFormat: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

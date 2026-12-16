@@ -3,6 +3,7 @@ export {
   compileWorkerBundle,
   deprecateViewPage,
   executeSmokeTest,
+  promoteWorkerBundle,
   verifyMigrationClaims,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -12,7 +13,9 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   EdgeRoute,
+  RepositoryAnchor,
   MigrationRecord,
+  SekaiShushuDomain,
   SmokeTestRun,
   VerificationClaim,
   ViewPage,

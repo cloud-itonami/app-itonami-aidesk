@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-aidesk under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objEdgeRoute = defineObject({
   apiName: "EdgeRoute",
   displayName: "Edge Route",
   pluralDisplayName: "Edge Routes",
-  description: "A routing decision record that determines which handler responds to an incoming request, including envelope and header logic.",
+  description: "A Cloudflare Worker route entry point that dispatches requests to the appropriate handler based on path and method.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     routePath: str(),
+    httpMethod: str(),
     handlerRef: str(),
-    envelopeMode: str(),
     isActive: bool(),
+    envelopePolicy: str(),
     lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +156,24 @@ export const objViewPage = defineObject({
   apiName: "ViewPage",
   displayName: "View Page",
   pluralDisplayName: "View Pages",
-  description: "A hiccup-rendered page definition from jp-go-dds, representing a viewable screen in the aidesk appview.",
+  description: "A hiccup-rendered page served by the jp-go-dds design system within the aidesk appview.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    pageName: str(),
-    renderFn: str(),
-    layoutVariant: str(),
-    isTestable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pageSlug: str(),
+    title: str(),
+    isDeprecated: bool(),
+    renderedAt: ts(),
+    designSystemVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,21 +183,24 @@ export const objWorkerBundle = defineObject({
   apiName: "WorkerBundle",
   displayName: "Worker Bundle",
   pluralDisplayName: "Worker Bundles",
-  description: "The compiled ClojureScript bundle deployed as the Cloudflare Worker entry point, referenced by wrangler.jsonc main.",
+  description: "A compiled ClojureScript ESM bundle deployed to Cloudflare Workers via wrangler.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bundlePath: str(),
-    sourceModules: str(),
-    buildTarget: str(),
-    isDeployable: bool(),
-    builtAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bundleHash: str(),
+    buildTimestamp: ts(),
+    targetFormat: str(),
+    bundleSizeBytes: int(),
+    isDeployed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,45 +210,24 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record of a migration event, such as the TypeScript/Svelte to ClojureScript transition documented in ADR-0001.",
+  description: "A tracked record of the TypeScript/Svelte to ClojureScript migration per ADR-0001.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    migrationName: str(),
-    adrRef: str(),
-    migrationDate: ts(),
-    isComplete: bool(),
-    affectedModules: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationClaim = defineObject({
-  apiName: "VerificationClaim",
-  displayName: "Verification Claim",
-  pluralDisplayName: "Verification Claims",
-  description: "A claim about repository state that is machine-verified by scripts/verify-docs-claims, ensuring no hand-typed values exist.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    claimText: str(),
-    verificationScript: str(),
-    isVerified: bool(),
-    lastVerifiedAt: ts(),
-    claimVersion: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    migrationPhase: str(),
+    sourceLanguage: str(),
+    targetLanguage: str(),
+    completedAt: ts(),
+    adrReference: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,28 +237,58 @@ export const objSmokeTestRun = defineObject({
   apiName: "SmokeTestRun",
   displayName: "Smoke Test Run",
   pluralDisplayName: "Smoke Test Runs",
-  description: "A record of a smoke-worker.kotoba execution against the deployed worker, capturing pass/fail and timing.",
+  description: "An execution of the smoke-worker.kotoba script validating worker bundle integrity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     runTimestamp: ts(),
-    endpointUrl: str(),
-    responseStatus: int(),
-    isPassed: bool(),
-    durationMs: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    passed: bool(),
+    assertionCount: int(),
+    failureCount: int(),
+    targetBundleId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRouteServesPage = defineLink({
-  apiName: "routeServesPage",
+export const objVerificationClaim = defineObject({
+  apiName: "VerificationClaim",
+  displayName: "Verification Claim",
+  pluralDisplayName: "Verification Claims",
+  description: "A machine-verified claim about repository state, computed by verify-docs-claims.kotoba.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    claimText: str(),
+    isVerified: bool(),
+    verificationDigest: str(),
+    verifiedAt: ts(),
+    sourceFile: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkRouteServesViewPage = defineLink({
+  apiName: "routeServesViewPage",
   one: {
     object: objEdgeRoute,
     metadata: {
@@ -269,42 +333,42 @@ export const linkBundleContainsRoute = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationAffectsBundle = defineLink({
-  apiName: "migrationAffectsBundle",
+export const linkSmokeTestValidatesBundle = defineLink({
+  apiName: "smokeTestValidatesBundle",
   one: {
-    object: objMigrationRecord,
+    object: objSmokeTestRun,
     metadata: {
-      apiName: "affectedBundles",
-      displayName: "affectedBundles",
-      pluralDisplayName: "affectedBundles",
+      apiName: "validatedBundles",
+      displayName: "validatedBundles",
+      pluralDisplayName: "validatedBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkerBundle,
     metadata: {
-      apiName: "migrationRecord",
-      displayName: "migrationRecord",
-      pluralDisplayName: "migrationRecord",
+      apiName: "validatingTestRun",
+      displayName: "validatingTestRun",
+      pluralDisplayName: "validatingTestRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkClaimVerifiesBundle = defineLink({
-  apiName: "claimVerifiesBundle",
+export const linkClaimVerifiesMigration = defineLink({
+  apiName: "claimVerifiesMigration",
   one: {
     object: objVerificationClaim,
     metadata: {
-      apiName: "verifiedBundles",
-      displayName: "verifiedBundles",
-      pluralDisplayName: "verifiedBundles",
+      apiName: "verifiedMigrations",
+      displayName: "verifiedMigrations",
+      pluralDisplayName: "verifiedMigrations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWorkerBundle,
+    object: objMigrationRecord,
     metadata: {
       apiName: "verifyingClaim",
       displayName: "verifyingClaim",
@@ -315,59 +379,86 @@ export const linkClaimVerifiesBundle = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSmokeTestTargetsBundle = defineLink({
-  apiName: "smokeTestTargetsBundle",
+export const linkPageRendersFromBundle = defineLink({
+  apiName: "pageRendersFromBundle",
   one: {
-    object: objSmokeTestRun,
+    object: objViewPage,
     metadata: {
-      apiName: "targetBundles",
-      displayName: "targetBundles",
-      pluralDisplayName: "targetBundles",
+      apiName: "renderingBundles",
+      displayName: "renderingBundles",
+      pluralDisplayName: "renderingBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkerBundle,
     metadata: {
-      apiName: "targetingRun",
-      displayName: "targetingRun",
-      pluralDisplayName: "targetingRun",
+      apiName: "renderedByPage",
+      displayName: "renderedByPage",
+      pluralDisplayName: "renderedByPage",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "aideskEdgeBffToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "aideskEdgeBffGovernedRecords",
+      displayName: "aideskEdgeBffGovernedRecords",
+      pluralDisplayName: "aideskEdgeBffGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEdgeRoute,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "aideskEdgeBffToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "aideskEdgeBffDomainItems",
+      displayName: "aideskEdgeBffDomainItems",
+      pluralDisplayName: "aideskEdgeBffDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEdgeRoute,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionActivateEdgeRoute = defineCreateObjectAction({
   objectType: objEdgeRoute,
   apiName: "activate-edge-route",
   displayName: "Activate Edge Route",
-  description: "Sets isActive to true on an EdgeRoute, enabling it to respond to incoming requests.",
+  description: "Sets isActive to true on an EdgeRoute, enabling it in the deployed worker dispatch table.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     routePath: reqStr(),
+    httpMethod: reqStr(),
     handlerRef: reqStr(),
-    envelopeMode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeprecateViewPage = defineCreateObjectAction({
-  objectType: objViewPage,
-  apiName: "deprecate-view-page",
-  displayName: "Deprecate View Page",
-  description: "Marks a ViewPage as no longer served by setting isTestable to false and logging the deprecation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    pageName: reqStr(),
-    renderFn: reqStr(),
-    layoutVariant: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +471,13 @@ export const actionCompileWorkerBundle = defineCreateObjectAction({
   objectType: objWorkerBundle,
   apiName: "compile-worker-bundle",
   displayName: "Compile Worker Bundle",
-  description: "Triggers a shadow-cljs compilation, updating bundlePath, sourceModules, and builtAt on the WorkerBundle.",
+  description: "Triggers shadow-cljs compilation and records the resulting bundle hash, size, and timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bundlePath: reqStr(),
-    sourceModules: reqStr(),
-    buildTarget: reqStr(),
+    bundleHash: reqStr(),
+    buildTimestamp: reqTs(),
+    targetFormat: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,17 +486,17 @@ export const actionCompileWorkerBundle = defineCreateObjectAction({
   },
 });
 
-export const actionVerifyMigrationClaims = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "verify-migration-claims",
-  displayName: "Verify Migration Claims",
-  description: "Runs verify-docs-claims against the MigrationRecord and updates isComplete and lastVerifiedAt.",
+export const actionDeprecateViewPage = defineCreateObjectAction({
+  objectType: objViewPage,
+  apiName: "deprecate-view-page",
+  displayName: "Deprecate View Page",
+  description: "Marks a ViewPage as deprecated and configures redirect behavior to its successor page.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    migrationName: reqStr(),
-    adrRef: reqStr(),
-    migrationDate: reqTs(),
+    pageSlug: reqStr(),
+    title: reqStr(),
+    isDeprecated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +509,51 @@ export const actionExecuteSmokeTest = defineCreateObjectAction({
   objectType: objSmokeTestRun,
   apiName: "execute-smoke-test",
   displayName: "Execute Smoke Test",
-  description: "Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs.",
+  description: "Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     runTimestamp: reqTs(),
-    endpointUrl: reqStr(),
-    responseStatus: reqInt(),
+    passed: reqBool(),
+    assertionCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyMigrationClaims = defineCreateObjectAction({
+  objectType: objVerificationClaim,
+  apiName: "verify-migration-claims",
+  displayName: "Verify Migration Claims",
+  description: "Executes scripts/verify-docs-claims.kotoba to recompute and validate documentation claims against the repository tree.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    claimText: reqStr(),
+    isVerified: reqBool(),
+    verificationDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteWorkerBundle = defineCreateObjectAction({
+  objectType: objWorkerBundle,
+  apiName: "promote-worker-bundle",
+  displayName: "Promote Worker Bundle",
+  description: "Marks a WorkerBundle as deployed to production and records the promotion timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    bundleHash: reqStr(),
+    buildTimestamp: reqTs(),
+    targetFormat: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

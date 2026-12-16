@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerBundle } from './WorkerBundle.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace VerificationClaim {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'claimText'
-    | 'claimVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceFile'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationScript';
+    | 'verificationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly verifiedBundles: WorkerBundle.ObjectSet;
+    readonly verifiedMigrations: MigrationRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimText'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimText: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimVersion'
+     *   display name: 'ClaimText'
      */
-    readonly claimVersion: $PropType['integer'] | undefined;
+    readonly claimText: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +89,21 @@ export namespace VerificationClaim {
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFile'
+     */
+    readonly sourceFile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,9 +119,15 @@ export namespace VerificationClaim {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationScript'
+     *   display name: 'VerificationDigest'
      */
-    readonly verificationScript: $PropType['string'] | undefined;
+    readonly verificationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
     strictProps: VerificationClaim.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VerificationClaim';
-    description: 'A claim about repository state that is machine-verified by scripts/verify-docs-claims, ensuring no hand-typed values exist.';
+    description: 'A machine-verified claim about repository state, computed by verify-docs-claims.kotoba.';
     displayName: 'Verification Claim';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verifiedBundles: $ObjectMetadata.Link<WorkerBundle, true>;
+      verifiedMigrations: $ObjectMetadata.Link<MigrationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimText'
+       *   display name: 'CanonicalTargetId'
        */
-      claimText: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimVersion'
+       *   display name: 'ClaimText'
        */
-      claimVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      claimText: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +230,21 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFile'
+       */
+      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,9 +260,15 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationScript'
+       *   display name: 'VerificationDigest'
        */
-      verificationScript: $PropertyDef<'string', 'nullable', 'single'>;
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.VerificationClaim';
     status: 'ACTIVE';

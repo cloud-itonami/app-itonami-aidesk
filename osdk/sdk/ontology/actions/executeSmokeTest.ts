@@ -11,29 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeSmokeTest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assertionCount: {
+      displayName: 'AssertionCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    durationMs: {
-      displayName: 'DurationMs';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endpointUrl: {
-      displayName: 'EndpointUrl';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,29 +47,47 @@ export namespace executeSmokeTest {
       nullable: false;
       type: 'string';
     };
+    failureCount: {
+      displayName: 'FailureCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPassed: {
-      displayName: 'IsPassed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    responseStatus: {
-      displayName: 'ResponseStatus';
+    passed: {
+      displayName: 'Passed';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runTimestamp: {
       displayName: 'RunTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    targetBundleId: {
+      displayName: 'TargetBundleId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace executeSmokeTest {
   };
 
   /**
-   * Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs.
+   * Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results.
    */
   export interface Params {
+    readonly assertionCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly durationMs?: ActionParam.PrimitiveType<'double'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endpointUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly failureCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly responseStatus: ActionParam.PrimitiveType<'integer'>;
+    readonly passed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly targetBundleId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace executeSmokeTest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs.
+     * Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeSmokeTest.Params,
@@ -132,29 +156,32 @@ export namespace executeSmokeTest {
 }
 
 /**
- * Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs.
+ * Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} assertionCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [durationMs]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [failureCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPassed]
- * @param {ActionParam.PrimitiveType<"integer">} responseStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} passed
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} runTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [targetBundleId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeSmokeTest extends ActionDefinition<executeSmokeTest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeSmokeTest';
-    description: 'Invokes scripts/smoke-worker.kotoba against the target endpoint and records responseStatus, isPassed, and durationMs.';
+    description: 'Runs scripts/smoke-worker.kotoba against the specified WorkerBundle and records pass/fail results.';
     displayName: 'Execute Smoke Test';
     modifiedEntities: {
       SmokeTestRun: {

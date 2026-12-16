@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeRoute } from './EdgeRoute.js';
+import type { WorkerBundle } from './WorkerBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,19 +18,24 @@ import type {
 
 export namespace ViewPage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'designSystemVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTestable'
-    | 'layoutVariant'
-    | 'pageName'
-    | 'renderFn'
+    | 'isDeprecated'
+    | 'ontologyVerificationState'
+    | 'pageSlug'
+    | 'renderedAt'
+    | 'repositoryAnchorId'
+    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly renderingBundles: WorkerBundle.ObjectSet;
     readonly servingRoute: $SingleLinkAccessor<EdgeRoute>;
   }
 
@@ -37,9 +43,21 @@ export namespace ViewPage {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DesignSystemVersion'
+     */
+    readonly designSystemVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +85,39 @@ export namespace ViewPage {
     /**
      *   property status: active
      *
-     *   display name: 'IsTestable'
+     *   display name: 'IsDeprecated'
      */
-    readonly isTestable: $PropType['boolean'] | undefined;
+    readonly isDeprecated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LayoutVariant'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly layoutVariant: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageName'
+     *   display name: 'PageSlug'
      */
-    readonly pageName: $PropType['string'] | undefined;
+    readonly pageSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderFn'
+     *   display name: 'RenderedAt'
      */
-    readonly renderFn: $PropType['string'] | undefined;
+    readonly renderedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface ViewPage extends $ObjectTypeDefinition {
     strictProps: ViewPage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ViewPage';
-    description: 'A hiccup-rendered page definition from jp-go-dds, representing a viewable screen in the aidesk appview.';
+    description: 'A hiccup-rendered page served by the jp-go-dds design system within the aidesk appview.';
     displayName: 'View Page';
     icon: {
       type: 'blueprint';
@@ -139,12 +169,13 @@ export interface ViewPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      renderingBundles: $ObjectMetadata.Link<WorkerBundle, true>;
       servingRoute: $ObjectMetadata.Link<EdgeRoute, false>;
     };
     pluralDisplayName: '';
@@ -154,9 +185,21 @@ export interface ViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DesignSystemVersion'
+       */
+      designSystemVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +227,39 @@ export interface ViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTestable'
+       *   display name: 'IsDeprecated'
        */
-      isTestable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeprecated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LayoutVariant'
+       *   display name: 'OntologyVerificationState'
        */
-      layoutVariant: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageName'
+       *   display name: 'PageSlug'
        */
-      pageName: $PropertyDef<'string', 'nullable', 'single'>;
+      pageSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderFn'
+       *   display name: 'RenderedAt'
        */
-      renderFn: $PropertyDef<'string', 'nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
